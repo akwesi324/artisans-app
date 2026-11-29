@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: artisans-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: artisans
+    ports:
+      - "5432:5432"
+    volumes:
+      - artisans-pgdata:/var/lib/postgresql/data
+
+volumes:
+  artisans-pgdata:

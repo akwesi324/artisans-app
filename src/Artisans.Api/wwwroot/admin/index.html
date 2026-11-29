@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Artisans · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Login -->
+    <section id="login" class="login">
+      <div class="login-card">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>Artisans</h1>
+            <p class="brand-sub">Admin console</p>
+          </div>
+        </div>
+        <p class="muted">Sign in with your admin phone number. A one-time code will be sent (shown here in development).</p>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" inputmode="tel" placeholder="+233200000000" autocomplete="tel" />
+        </div>
+        <button id="send-code" class="btn btn-primary">Send code</button>
+
+        <div id="verify-step" class="hidden">
+          <div class="field">
+            <label for="code">One-time code</label>
+            <input id="code" type="text" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code" />
+          </div>
+          <button id="verify-code" class="btn btn-primary">Verify &amp; sign in</button>
+        </div>
+        <p id="login-msg" class="msg"></p>
+      </div>
+    </section>
+
+    <!-- Console -->
+    <section id="console" class="console hidden">
+      <header class="topbar">
+        <div class="brand brand-sm">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <strong>Artisans</strong><span class="chip">Admin</span>
+        </div>
+        <nav class="tabs">
+          <button class="tab active" data-view="verifications">Verifications <span class="badge" id="badge-verifications"></span></button>
+          <button class="tab" data-view="artisans">Artisans</button>
+          <button class="tab" data-view="reports">Reports <span class="badge" id="badge-reports"></span></button>
+          <button class="tab" data-view="metrics">Metrics</button>
+          <button class="tab" data-view="catalog">Catalog</button>
+        </nav>
+        <div class="topbar-right">
+          <span id="who" class="muted"></span>
+          <button id="logout" class="btn btn-ghost">Sign out</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="view-verifications" class="view"></div>
+        <div id="view-artisans" class="view hidden"></div>
+        <div id="view-reports" class="view hidden"></div>
+        <div id="view-metrics" class="view hidden"></div>
+        <div id="view-catalog" class="view hidden"></div>
+      </main>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <span>&copy; <span id="year"></span> MaskedOps. All rights reserved.</span>
+  </footer>
+
+  <!-- ID document lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightbox-close" class="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" alt="ID document" />
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

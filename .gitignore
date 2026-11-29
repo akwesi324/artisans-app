@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+artifacts/
+[Dd]ebug/
+[Rr]elease/
+.vs/
+
+# Local app data
+src/Artisans.Api/App_Data/
+uploads/
+*.db
+*.db-shm
+*.db-wal
+
+# Env / secrets
+.env
+appsettings.*.Local.json
+secrets.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
