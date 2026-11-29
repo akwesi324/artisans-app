@@ -84,7 +84,12 @@ public class OtpService(
         if (!BCrypt.Net.BCrypt.Verify(code?.Trim(), challenge.CodeHash))
         {
             challenge.Attempts++;
-            if (challenge.Attempts >= _opt.MaxAttempts) challenge.ConsumedAt = now;
+            if (challenge.Attempts >= _opt.MaxAttempts)
+            {
+                challenge.ConsumedAt = now; // lock the challenge; a new code must be requested
+                await db.SaveChangesAsync(ct);
+                return new(OtpVerifyOutcome.TooManyAttempts);
+            }
             await db.SaveChangesAsync(ct);
             return new(OtpVerifyOutcome.WrongCode);
         }

@@ -6,6 +6,7 @@ using Artisans.Api.Data;
 using Artisans.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,14 +17,11 @@ builder.Services.Configure<OtpOptions>(builder.Configuration.GetSection(OtpOptio
 builder.Services.Configure<UploadOptions>(builder.Configuration.GetSection(UploadOptions.Section));
 builder.Services.Configure<AdminSeedOptions>(builder.Configuration.GetSection(AdminSeedOptions.Section));
 
-var jwt = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();
-if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
-{
-    if (builder.Environment.IsDevelopment())
-        jwt.Key = "dev-only-insecure-signing-key-change-me-0123456789abcdef";
-    else
-        throw new InvalidOperationException("Jwt:Key must be set to a strong secret (>= 32 chars) outside Development.");
-}
+// Fail fast in production if no strong signing key is configured. (In Development,
+// appsettings.Development.json supplies a throwaway key.)
+var jwtCheck = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();
+if (!builder.Environment.IsDevelopment() && (string.IsNullOrWhiteSpace(jwtCheck.Key) || jwtCheck.Key.Length < 32))
+    throw new InvalidOperationException("Jwt:Key must be set to a strong secret (>= 32 chars) outside Development.");
 
 // ---- Database: Postgres in production, SQLite for zero-setup local dev.
 var provider = builder.Configuration["Database:Provider"] ?? "Postgres";
@@ -52,18 +50,23 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+// Bind the validation parameters from the SAME IOptions<JwtOptions> the token service signs with,
+// resolved after all configuration sources are applied, so the signing and validation keys can't diverge.
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((bearer, jwtAccessor) =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
+        var o = jwtAccessor.Value;
+        var key = string.IsNullOrWhiteSpace(o.Key) ? "dev-only-insecure-signing-key-change-me-0123456789abcdef" : o.Key;
+        bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwt.Issuer,
-            ValidAudience = jwt.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidIssuer = o.Issuer,
+            ValidAudience = o.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
     });

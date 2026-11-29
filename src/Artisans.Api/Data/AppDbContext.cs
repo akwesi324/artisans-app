@@ -1,5 +1,6 @@
 using Artisans.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Artisans.Api.Data;
 
@@ -124,5 +125,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.TradeSlug).HasMaxLength(60);
             e.HasIndex(x => x.CreatedAt);
         });
+
+        // SQLite (dev/test) has no native DateTimeOffset and cannot ORDER BY one. Store it as a
+        // sortable binary value there. PostgreSQL (production) keeps native timestamptz.
+        if (Database.IsSqlite())
+        {
+            var converter = new DateTimeOffsetToBinaryConverter();
+            foreach (var entity in b.Model.GetEntityTypes())
+                foreach (var property in entity.GetProperties())
+                    if (property.ClrType == typeof(DateTimeOffset) || property.ClrType == typeof(DateTimeOffset?))
+                        property.SetValueConverter(converter);
+        }
     }
 }
