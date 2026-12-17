@@ -175,7 +175,7 @@ select, input[type="date"] {
 .inline-form .field { margin: 0; }
 
 /* Footer */
-.site-footer { text-align: center; padding: 18px; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--line); }
+.site-footer { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--line); }
 
 /* Lightbox */
 .lightbox {
