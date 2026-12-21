@@ -1,0 +1,13 @@
+# The hosted demo: sample data that resets on restart, and nothing can be changed.
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS api
+WORKDIR /src
+COPY NuGet.config ./
+COPY src/ ./src/
+RUN dotnet publish src/Artisans.Api/Artisans.Api.csproj -c Release -o /out
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=api /out ./
+ENV ASPNETCORE_HTTP_PORTS=80 Demo__ViewOnly=true Database__Provider=Sqlite ConnectionStrings__Sqlite="Data Source=/tmp/demo.db" Uploads__RootPath=/tmp/uploads Otp__RequestCooldownSeconds=0 Otp__MaxActivePerPhone=200
+EXPOSE 80
+ENTRYPOINT ["dotnet", "Artisans.Api.dll"]

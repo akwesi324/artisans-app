@@ -15,6 +15,6 @@ public static class DatabaseInitializer
         else
             await db.Database.EnsureCreatedAsync();
 
-        await DbSeeder.SeedAsync(scope.ServiceProvider, app.Environment.IsDevelopment());
+        await DbSeeder.SeedAsync(scope.ServiceProvider, app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Demo:ViewOnly"));
     }
 }

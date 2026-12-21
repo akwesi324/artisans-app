@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/App_Data
+**/*.db
+.git
+mobile
+tests
+.env*
