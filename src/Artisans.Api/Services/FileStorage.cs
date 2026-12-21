@@ -6,7 +6,7 @@ namespace Artisans.Api.Services;
 /// <summary>
 /// Local-disk blob storage split into a public area (work photos) and a private area
 /// (ID documents, SR-7). Keys are relative and validated so no request can escape the roots.
-/// Swap this implementation for S3/Supabase storage without touching the controllers.
+/// Swap this implementation for Neon or S3 object storage without touching the controllers.
 /// </summary>
 public interface IFileStorage
 {
