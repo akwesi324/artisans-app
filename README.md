@@ -126,4 +126,4 @@ tests/Artisans.Tests/
 
 ---
 
-<img src="src/Artisans.Api/wwwroot/admin/black-ninja.svg" alt="" width="44" align="middle"> © 2026 MaskedOps. All rights reserved.
+<img src="src/Artisans.Api/wwwroot/admin/black-ninja.svg" alt="" width="44" align="middle"> © 2026 Masked Group. All rights reserved.
