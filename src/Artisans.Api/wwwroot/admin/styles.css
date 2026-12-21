@@ -199,3 +199,12 @@ select, input[type="date"] {
   .topbar { gap: 10px; }
   .content { padding: 18px 14px; }
 }
+
+/* The pegboard: a workshop wall, three painted words, and the hammer lifted off its hook. */
+.login { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 0; min-height: calc(100vh - 90px); padding: 0; }
+.login .login-card { justify-self: center; margin: 32px; }
+.pegboard { position: relative; align-self: stretch; justify-self: stretch; overflow: hidden; color: #2c1608; background: radial-gradient(circle, #8a4a1c 0 4px, transparent 4.6px) 0 0 / 46px 46px, linear-gradient(140deg, #f6bd72, #e08a3c); box-shadow: inset -26px 0 40px -30px #000a; }
+.peg-word { position: absolute; left: 5%; top: 5%; margin: 0; font: 900 min(17vw, 30vh)/0.8 "Rockwell", "Roboto Slab", Georgia, serif; letter-spacing: -0.05em; color: #fff3dc; }
+.pegboard canvas { position: absolute; right: -4%; top: 50%; width: min(96vh, 58vw); aspect-ratio: 1; transform: translateY(-52%); filter: drop-shadow(26px 34px 14px #5a2a0a80); }
+.peg-note { position: absolute; left: 5%; bottom: 4%; max-width: 32ch; margin: 0; padding: 14px 18px; background: #fff3dc; border-radius: 4px; font-size: 1.05rem; line-height: 1.45; }
+@media (max-width: 860px) { .login { grid-template-columns: minmax(0, 1fr); } .pegboard { min-height: 380px; } .peg-word { font-size: 27vw; } .pegboard canvas { width: 88vw; right: -14%; } .peg-note { display: none; } .login .login-card { width: auto; max-width: none; min-width: 0; margin: 20px 16px; justify-self: stretch; } }

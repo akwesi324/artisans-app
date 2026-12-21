@@ -11,6 +11,11 @@
   <div id="app">
     <!-- Login -->
     <section id="login" class="login">
+      <div class="pegboard">
+        <p class="peg-word" aria-hidden="true">made<br>by<br>hand</p>
+        <canvas id="tool" aria-hidden="true"></canvas>
+        <p class="peg-note">Carpenters, plumbers, electricians and tailors in Ghana, each one checked before they are listed.</p>
+      </div>
       <div class="login-card">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true"></span>
@@ -81,5 +86,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="app.js"></script>
+  <script type="module">import { mountStage } from "./scene.js"; mountStage(document.getElementById("tool"));</script>
 </body>
 </html>
