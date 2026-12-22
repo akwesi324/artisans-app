@@ -35,7 +35,7 @@ $("#send-code").addEventListener("click", async () => {
   try {
     const r = await api("/api/auth/request-otp", { method: "POST", auth: false, body: { phone, role: "customer", acceptPrivacyPolicy: true } });
     $("#verify-step").classList.remove("hidden");
-    setLoginMsg(r.devCode ? `Development code: ${r.devCode}` : "Code sent to your phone.", "ok");
+    setLoginMsg(r.devCode ? `Development code: ${esc(r.devCode)}` : "Code sent to your phone.", "ok");
   } catch (e) { setLoginMsg(e.message, "error"); }
 });
 
@@ -112,7 +112,7 @@ function verificationCard(a) {
       <div>
         <h3>${esc(a.displayName)}</h3>
         <div class="kv"><span><b>${esc(a.trade)}</b></span><span>${esc(a.serviceArea)}</span>
-          <span>${a.yearsExperience} yrs</span><span>${esc(a.phone)}</span></div>
+          <span>${esc(a.yearsExperience)} yrs</span><span>${esc(a.phone)}</span></div>
       </div>
       <div class="row-actions">
         <button class="btn btn-ok btn-sm" data-act="approve">Approve</button>
@@ -139,12 +139,12 @@ function verificationCard(a) {
   });
 
   card.querySelector('[data-act="approve"]').addEventListener("click", async () => {
-    await act(`/api/admin/artisans/${a.artisanProfileId}/approve`, {}, "Artisan approved.");
+    await act(`/api/admin/artisans/${esc(a.artisanProfileId)}/approve`, {}, "Artisan approved.");
   });
   card.querySelector('[data-act="reject"]').addEventListener("click", async () => {
     const reason = card.querySelector(".reason").value.trim();
     if (!reason) return toast("Enter a reason to reject.", "error");
-    await act(`/api/admin/artisans/${a.artisanProfileId}/reject`, { reason }, "Artisan rejected.");
+    await act(`/api/admin/artisans/${esc(a.artisanProfileId)}/reject`, { reason }, "Artisan rejected.");
   });
   return card;
 }
@@ -156,7 +156,7 @@ async function act(path, body, okMsg) {
 
 async function viewIdDocument(id) {
   try {
-    const res = await api(`/api/admin/id-documents/${id}`, { raw: true });
+    const res = await api(`/api/admin/id-documents/${esc(id)}`, { raw: true });
     const url = URL.createObjectURL(await res.blob());
     openLightbox(url);
   } catch (e) { toast(e.message, "error"); }
@@ -185,7 +185,7 @@ async function renderArtisanRows() {
   const rows = $("#artisan-rows");
   rows.innerHTML = "";
   try {
-    const list = await api("/api/admin/artisans" + (status ? `?status=${status}` : ""));
+    const list = await api("/api/admin/artisans" + (status ? `?status=${esc(status)}` : ""));
     if (!list.length) { rows.innerHTML = `<tr><td colspan="7" class="muted">No artisans.</td></tr>`; return; }
     list.forEach((a) => {
       const canSuspend = a.status === "Approved";
@@ -193,8 +193,8 @@ async function renderArtisanRows() {
       const canApprove = a.status === "Pending";
       const tr = el(`<tr>
         <td>${esc(a.displayName)}</td><td>${esc(a.trade)}</td><td>${esc(a.phone)}</td>
-        <td><span class="pill ${a.status}">${a.status}</span></td>
-        <td>${a.ratingCount ? `${a.averageRating} (${a.ratingCount})` : "—"}</td>
+        <td><span class="pill ${esc(a.status)}">${esc(a.status)}</span></td>
+        <td>${a.ratingCount ? `${esc(a.averageRating)} (${esc(a.ratingCount)})` : "—"}</td>
         <td>${a.isAvailable ? "Yes" : "No"}</td>
         <td class="row-actions">
           ${canApprove ? `<button class="btn btn-ok btn-sm" data-act="approve">Approve</button>` : ""}
@@ -202,11 +202,11 @@ async function renderArtisanRows() {
           ${canRestore ? `<button class="btn btn-ok btn-sm" data-act="restore">Restore</button>` : ""}
         </td></tr>`);
       const run = async (path, body, msg) => { try { await api(path, { method: "POST", body }); toast(msg); renderArtisanRows(); refreshBadges(); } catch (e) { toast(e.message, "error"); } };
-      tr.querySelector('[data-act="approve"]')?.addEventListener("click", () => run(`/api/admin/artisans/${a.id}/approve`, {}, "Approved."));
-      tr.querySelector('[data-act="restore"]')?.addEventListener("click", () => run(`/api/admin/artisans/${a.id}/restore`, {}, "Restored."));
+      tr.querySelector('[data-act="approve"]')?.addEventListener("click", () => run(`/api/admin/artisans/${esc(a.id)}/approve`, {}, "Approved."));
+      tr.querySelector('[data-act="restore"]')?.addEventListener("click", () => run(`/api/admin/artisans/${esc(a.id)}/restore`, {}, "Restored."));
       tr.querySelector('[data-act="suspend"]')?.addEventListener("click", () => {
         const reason = window.prompt("Reason for suspension (optional):") ?? "";
-        run(`/api/admin/artisans/${a.id}/suspend`, { reason }, "Suspended.");
+        run(`/api/admin/artisans/${esc(a.id)}/suspend`, { reason }, "Suspended.");
       });
       rows.appendChild(tr);
     });
@@ -232,17 +232,17 @@ async function renderReportRows() {
   const rows = $("#report-rows");
   rows.innerHTML = "";
   try {
-    const list = await api("/api/admin/reports" + (status ? `?status=${status}` : ""));
+    const list = await api("/api/admin/reports" + (status ? `?status=${esc(status)}` : ""));
     if (!list.length) { rows.innerHTML = `<tr><td colspan="6" class="muted">No reports.</td></tr>`; return; }
     list.forEach((r) => {
       const tr = el(`<tr>
         <td>${esc(r.targetType)}<br><span class="muted" style="font-size:.72rem">${esc(r.targetId)}</span></td>
         <td>${esc(r.reason)}</td><td>${esc(r.reporterPhone)}</td>
-        <td><span class="pill ${r.status}">${r.status}</span></td>
+        <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
         <td>${new Date(r.createdAt).toLocaleDateString()}</td>
         <td>${r.status === "Open" ? `<button class="btn btn-ok btn-sm" data-act="resolve">Resolve</button>` : ""}</td></tr>`);
       tr.querySelector('[data-act="resolve"]')?.addEventListener("click", async () => {
-        try { await api(`/api/admin/reports/${r.id}/resolve`, { method: "POST" }); toast("Resolved."); renderReportRows(); refreshBadges(); }
+        try { await api(`/api/admin/reports/${esc(r.id)}/resolve`, { method: "POST" }); toast("Resolved."); renderReportRows(); refreshBadges(); }
         catch (e) { toast(e.message, "error"); }
       });
       rows.appendChild(tr);
