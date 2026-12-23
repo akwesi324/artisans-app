@@ -60,7 +60,26 @@ function enterConsole(who) {
   $("#who").textContent = who;
   switchView("verifications");
   refreshBadges();
+  startingGuide(who);
 }
+
+/* ---------------------------------------------------------------- Starting guide (Masked Group) */
+// Shown once per administrator on this device, after signing in. The Guide button reopens it.
+let guideFor = null;
+function startingGuide(who, force = false) {
+  guideFor = who;
+  const tab = (v) => `.tab[data-view="${v}"]`;
+  import("./masked-guide.js").then((m) => m.startGuide({ id: `artisans-admin:${who}`, accent: "#ffc24b", onAccent: "#1a140f", force, steps: [
+    { title: `Welcome, ${who}`, body: "This console keeps the Artisans marketplace trustworthy: you check who artisans are, deal with reports, and keep the catalogue in order." },
+    { title: "Verifications", body: "Artisans waiting for approval. Check each ID document before approving. The badge counts what is waiting.", target: tab("verifications") },
+    { title: "Artisans", body: "Everyone listed on the marketplace, with their verification status.", target: tab("artisans") },
+    { title: "Reports", body: "Problems customers have reported. The badge counts open reports.", target: tab("reports") },
+    { title: "Metrics", body: "How the marketplace is doing at a glance.", target: tab("metrics") },
+    { title: "Catalog", body: "The trades customers can search for.", target: tab("catalog") },
+    { title: "Come back any time", body: "This button opens the guide again. Sign out is next to it.", target: "[data-guide-replay]" },
+  ] })).catch(() => {});
+}
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-guide-replay]") && guideFor) startingGuide(guideFor, true); });
 
 /* ---------------------------------------------------------------- Tabs */
 document.querySelectorAll(".tab").forEach((tab) =>
